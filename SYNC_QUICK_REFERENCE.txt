@@ -1,0 +1,167 @@
+================================================================================
+    REAL-TIME DATA SYNC - QUICK REFERENCE CARD
+================================================================================
+
+🎯 WHAT IS THIS?
+  Your dashboard now automatically syncs from a CSV file every 5 seconds.
+  No manual refresh needed - updates happen in real-time!
+
+📋 3-STEP SETUP
+
+  STEP 1: Prepare CSV file with your space data
+  STEP 2: Save as "spaces-data.csv" in /public folder
+  STEP 3: Done! Dashboard auto-syncs every 5 seconds
+
+⚡ HOW IT WORKS
+
+  CSV File
+    ↓ (fetch every 5 seconds)
+  Parse CSV
+    ↓ (convert to JSON)
+  Check for Changes
+    ↓ (only update if data changed)
+  Update Dashboard
+    ↓
+  You see live data instantly!
+
+🔄 SYNC INDICATOR (Bottom-Right Corner)
+
+  ✅ Green Checkmark + Green Pulse
+     → Synced successfully
+     → Shows: "Synced 5s ago • 17 spaces"
+
+  ⚠️ Red Alert Icon
+     → Sync failed
+     → Click "Show Details" to see error
+
+  🔵 Spinning Blue Icon
+     → Currently syncing...
+
+🎮 USER CONTROLS
+
+  🔄 Refresh Button
+     → Force immediate sync (no waiting 5 seconds)
+     → Useful for testing
+
+  📋 Show Details Button
+     → Expand to see sync details
+     → Check poll interval, last sync time, data count
+
+📊 CSV COLUMNS NEEDED
+
+  Required:
+    - brand_name, state, city, micromarket
+    - space_email, space_mob, status
+    - payout_1yr_ma, payout_1yr_gst, payout_1yr_cr
+    - payout_2yr_ma, payout_2yr_gst, payout_2yr_cr
+    - website_price_1yr_ma, website_price_1yr_gst, website_price_1yr_cr
+    - website_price_2yr_ma, website_price_2yr_gst, website_price_2yr_cr
+    - website_price_3yr_ma, website_price_3yr_gst, website_price_3yr_cr
+    - space_type, agreement_type, allowed_services, not_allowed_services
+    - lease_expiry_date, stamp_paper_required, stamp_paper_cost
+    - redocumentation_charges, activation_status, space_url
+
+💡 USAGE EXAMPLES
+
+  ADD NEW SPACE:
+    1. Add row to spreadsheet
+    2. Export as CSV
+    3. Save as "spaces-data.csv" to /public
+    4. See new space in dashboard within 5 seconds
+
+  UPDATE PRICES:
+    1. Change payout amounts in spreadsheet
+    2. Export as CSV
+    3. Replace /public/spaces-data.csv
+    4. Dashboard updates automatically
+
+  URGENT UPDATE:
+    1. Update CSV file
+    2. Click refresh button in sync indicator
+    3. Data updates immediately
+
+⚙️ CUSTOMIZATION
+
+  Change Poll Interval:
+    Open: src/App.tsx
+    Find: pollInterval: 5000
+    Change to: 10000 (10s) or 30000 (30s) or 60000 (1m)
+
+  Disable Auto-Sync:
+    Open: src/App.tsx
+    Find: enabled = true
+    Change to: enabled = false
+    (Users can still click refresh button)
+
+  Custom CSV Path:
+    Open: src/App.tsx
+    Find: filePath: '/spaces-data.csv'
+    Change to: filePath: '/api/spaces' (or any URL)
+
+🐛 TROUBLESHOOTING
+
+  Problem: CSV not loading
+  Solution:
+    • File must be at /public/spaces-data.csv
+    • Check filename is exact
+    • Check file permissions
+
+  Problem: Data not updating
+  Solution:
+    • Data only updates if content changed
+    • Click manual refresh button to force
+    • Check CSV format is valid
+    • Check browser console for errors
+
+  Problem: Errors in sync indicator
+  Solution:
+    • Click "Show Details" to see full error
+    • Check CSV format in a CSV validator
+    • Ensure all columns exist
+    • Check for special characters
+
+📁 FILE STRUCTURE
+
+  /vercel/share/v0-project/
+    ├── public/
+    │   └── spaces-data.csv          ← PUT YOUR CSV HERE
+    ├── src/
+    │   ├── hooks/
+    │   │   └── useDataSync.ts       ← Sync logic
+    │   ├── utils/
+    │   │   └── csvParser.ts         ← CSV parsing
+    │   ├── components/
+    │   │   └── SyncStatus.tsx       ← Visual indicator
+    │   └── App.tsx                  ← Main sync setup
+    └── REAL_TIME_SYNC_SETUP.md      ← Full documentation
+
+📞 SUPPORT
+
+  Check browser console for [v0] logs
+  Look at REAL_TIME_SYNC_SETUP.md for detailed guide
+  Verify CSV format matches examples
+
+================================================================================
+                    SYNC STATUS INDICATORS
+================================================================================
+
+Status              Icon     Color    Meaning
+─────────────────────────────────────────────────────────
+Synced              ✅       Green    Data updated successfully
+Syncing             🔄       Blue     Currently fetching
+Error               ⚠️       Red      Sync failed
+Idle                ·        Green    Waiting for next poll
+
+================================================================================
+                         KEYBOARD SHORTCUTS
+================================================================================
+
+F12                 → Open browser DevTools
+  ↓ Network tab    → See CSV fetch requests
+  ↓ Console tab    → See [v0] debug logs
+
+================================================================================
+
+Version: 1.0
+Last Updated: 6/15/2026
+For full docs: See REAL_TIME_SYNC_SETUP.md
