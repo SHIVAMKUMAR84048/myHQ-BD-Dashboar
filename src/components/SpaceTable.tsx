@@ -78,11 +78,11 @@ export default function SpaceTable({ spaces }: SpaceTableProps) {
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto min-w-0">
+          <table className="min-w-[1500px] text-sm border-separate border-spacing-0">
             <thead className="bg-slate-50 border-b border-border">
               <tr>
-                <th className="px-6 py-4 text-left font-semibold text-foreground">
+                <th className="sticky left-0 z-20 px-6 py-4 text-left font-semibold text-foreground bg-slate-50 border-r border-border">
                   Space Name
                 </th>
                 <th className="px-6 py-4 text-left font-semibold text-foreground">
@@ -149,7 +149,7 @@ export default function SpaceTable({ spaces }: SpaceTableProps) {
                       className="hover:bg-slate-50 transition-colors cursor-pointer"
                       onClick={() => handleRowClick(space)}
                     >
-                      <td className="px-6 py-4 font-medium text-foreground">
+                      <td className="sticky left-0 z-10 bg-white px-6 py-4 font-medium text-foreground border-r border-border">
                         <div className="max-w-xs">
                           <p className="truncate">{space.brand_name}</p>
                           <p className="text-xs text-muted truncate">

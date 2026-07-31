@@ -1,18 +1,12 @@
 {
   "version": 2,
+  "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": { "distDir": "dist" }
-    }
-  ],
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "./(.*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]

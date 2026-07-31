@@ -1,19 +1,30 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Menu, X, LogOut, User } from 'lucide-react'
 import Sidebar from './Sidebar'
-import AnnouncementTicker from './AnnouncementTicker'
 import KPICards from './KPICards'
+import InsightsPanel from './InsightsPanel'
+import SmartAlerts from './SmartAlerts'
+import SyncStatus from './SyncStatus'
 import { useFilterStore } from '../store'
 import { useAuthStore } from '../authStore'
 
 interface DashboardLayoutProps {
   children: React.ReactNode
   spaces: any[]
+  syncStatus: {
+    isSyncing: boolean
+    lastSyncTime: number | null
+    syncError: string | null
+    dataCount: number
+  }
+  onManualSync: () => void
 }
 
-export default function DashboardLayout({ children, spaces }: DashboardLayoutProps) {
+export default function DashboardLayout({ children, spaces, syncStatus, onManualSync }: DashboardLayoutProps) {
   const { sidebarOpen, setSidebarOpen } = useFilterStore()
   const { user, signOut } = useAuthStore()
+  const [showInsights, setShowInsights] = useState(false)
+  const [announcementOpen, setAnnouncementOpen] = useState(false)
 
   // Calculate KPI values
   const liveSpaces = spaces.filter((s) => s.status === 'Live').length
@@ -29,11 +40,11 @@ export default function DashboardLayout({ children, spaces }: DashboardLayoutPro
   }).length
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen w-screen overflow-hidden bg-background">
       {/* Sidebar */}
       <div
         className={`transition-all duration-300 overflow-hidden ${
-          sidebarOpen ? 'w-[360px]' : 'w-0'
+          sidebarOpen ? 'w-72' : 'w-0'
         } fixed left-0 top-0 h-screen z-40`}
       >
         <Sidebar spaces={spaces} />
@@ -41,8 +52,8 @@ export default function DashboardLayout({ children, spaces }: DashboardLayoutPro
 
       {/* Main Content */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ${
-          sidebarOpen ? 'ml-[360px]' : 'ml-0'
+        className={`flex-1 min-w-0 flex flex-col transition-all duration-300 ${
+          sidebarOpen ? 'ml-72' : 'ml-0'
         }`}
       >
         {/* Top Bar */}
@@ -102,6 +113,9 @@ export default function DashboardLayout({ children, spaces }: DashboardLayoutPro
                   </div>
                 </div>
               )}
+
+              <SyncStatus status={syncStatus} onManualSync={onManualSync} />
+
               <button
                 onClick={signOut}
                 className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -110,14 +124,45 @@ export default function DashboardLayout({ children, spaces }: DashboardLayoutPro
                 <LogOut className="w-4 h-4" />
                 Sign Out
               </button>
+
               <div className="text-sm text-muted">
                 {new Date().toLocaleDateString()}
               </div>
             </div>
           </div>
 
-          {/* Announcement Ticker */}
-          <AnnouncementTicker spaces={spaces} />
+        </div>
+
+        {/* Announcement banner */}
+        <div className="px-6 pt-6">
+          <div className="rounded-3xl border border-slate-200 bg-slate-50/80 p-4 shadow-sm transition-all">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white">
+                  📢 Announcement
+                </span>
+                <p className="text-sm text-slate-700 max-w-2xl">
+                  {announcementOpen
+                    ? 'Recent sheet updates and changes from the last 7 days are shown here.'
+                    : 'A compact summary of the latest sheet entries and updates.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAnnouncementOpen((open) => !open)}
+                  className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-100"
+                >
+                  {announcementOpen ? 'Collapse' : 'Expand'}
+                </button>
+              </div>
+            </div>
+            {announcementOpen && (
+              <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm max-h-72 overflow-y-auto">
+                <SmartAlerts spaces={spaces} compact />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* KPI Cards */}
@@ -127,7 +172,13 @@ export default function DashboardLayout({ children, spaces }: DashboardLayoutPro
             liveSpaces={liveSpaces}
             totalSpaces={totalSpaces}
             highRiskSpaces={highRiskSpaces}
+            onToggleInsights={() => setShowInsights((s) => !s)}
           />
+        </div>
+
+        {/* Insights Panel (Lease cliff, Revenue leak, Plan heatmap) */}
+        <div className="px-6 pb-6">
+          {showInsights && <InsightsPanel spaces={spaces} />}
         </div>
 
         {/* Content Area */}

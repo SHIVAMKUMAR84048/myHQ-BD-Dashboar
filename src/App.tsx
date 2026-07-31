@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react'
 import DashboardLayout from './components/DashboardLayout'
 import SpaceTable from './components/SpaceTable'
 import DetailModal from './components/DetailModal'
-import SyncStatus from './components/SyncStatus'
 import FocusSync from './components/FocusSync'
 import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
@@ -16,8 +15,7 @@ function App() {
   const [authPage, setAuthPage] = useState<'signin' | 'signup'>('signin')
   const [spaces, setSpaces] = useState<any[]>([])
   const { isAuthenticated } = useAuthStore()
-  
-  // Initialize auth system with demo account
+
   useAuthInit()
 
   // Set up real-time data synchronization from CSV
@@ -229,12 +227,11 @@ function App() {
   // Show dashboard if authenticated
   return (
     <div className="min-h-screen bg-background">
-      <SyncStatus status={syncStatus} onManualSync={syncNow} />
       {/* Trigger an immediate sync when the window/tab regains focus to reflect sheet edits */}
       {typeof window !== 'undefined' && (
         <FocusSync onFocus={syncNow} />
       )}
-      <DashboardLayout spaces={spaces}>
+      <DashboardLayout spaces={spaces} syncStatus={syncStatus} onManualSync={syncNow}>
         <SpaceTable spaces={filteredSpaces} />
         <DetailModal />
       </DashboardLayout>

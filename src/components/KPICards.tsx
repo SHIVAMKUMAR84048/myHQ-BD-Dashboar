@@ -6,6 +6,7 @@ interface KPICardsProps {
   liveSpaces: number
   totalSpaces: number
   highRiskSpaces: number
+  onToggleInsights?: () => void
 }
 
 export default function KPICards({
@@ -13,25 +14,17 @@ export default function KPICards({
   liveSpaces,
   totalSpaces,
   highRiskSpaces,
+  onToggleInsights,
 }: KPICardsProps) {
   const targetProgress = (liveSpaces / totalSpaces) * 100
 
-  const kpis = [
-    {
-      title: 'Monthly Sales Target',
-      value: `${Math.round(targetProgress)}%`,
-      subtitle: `${liveSpaces}/${totalSpaces} spaces live`,
-      icon: TrendingUp,
-      color: 'bg-blue-50 text-blue-600',
-      progress: targetProgress,
-    },
+  const metrics = [
     {
       title: 'Total Live Spaces',
       value: liveSpaces.toString(),
       subtitle: `${totalSpaces} total spaces`,
       icon: Zap,
       color: 'bg-green-50 text-green-600',
-      progress: null,
     },
     {
       title: 'High-Risk Hubs',
@@ -39,37 +32,48 @@ export default function KPICards({
       subtitle: 'Lease expiry < 180 days',
       icon: AlertTriangle,
       color: 'bg-red-50 text-red-600',
-      progress: null,
     },
   ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {kpis.map((kpi, idx) => {
-        const Icon = kpi.icon
-        return (
-          <div key={idx} className="bg-white rounded-lg border border-border p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <p className="text-sm font-medium text-muted mb-1">{kpi.title}</p>
-                <h3 className="text-3xl font-bold text-foreground">{kpi.value}</h3>
-              </div>
-              <div className={`${kpi.color} p-3 rounded-lg`}>
-                <Icon className="w-6 h-6" />
-              </div>
-            </div>
-            <p className="text-sm text-muted mb-3">{kpi.subtitle}</p>
-            {kpi.progress !== null && (
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div
-                  className="bg-blue-600 h-2 rounded-full transition-all"
-                  style={{ width: `${kpi.progress}%` }}
-                />
-              </div>
-            )}
+    <section className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-md transition-shadow hover:shadow-lg">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600" />
+      <div className="grid grid-cols-1 items-center gap-4 divide-y divide-slate-100 md:grid-cols-3 md:divide-y-0 md:divide-x">
+        <div className="flex items-center justify-between pt-2 md:pt-0 md:pr-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Analytics Hub</span>
+            <div className="mt-1 text-sm font-semibold text-slate-800">Performance Insights</div>
           </div>
-        )
-      })}
-    </div>
+          {onToggleInsights ? (
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleInsights() }}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-indigo-700 active:scale-95"
+              aria-label="Open insights"
+            >
+              <svg className="h-4 w-4 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Insights</span>
+            </button>
+          ) : null}
+        </div>
+
+        {metrics.map((metric, idx) => {
+          const Icon = metric.icon
+          return (
+            <div key={idx} className="pt-2 md:pt-0 md:px-6">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{metric.title}</span>
+              <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 font-mono">{metric.value}</div>
+              <p className="text-sm text-muted mt-2">{metric.subtitle}</p>
+              {metric.title === 'High-Risk Hubs' && (
+                <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200">
+                  Attention Required
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }

@@ -84,7 +84,7 @@ export default function Sidebar({ spaces }: SidebarProps) {
   const alphaChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
   return (
-    <div ref={sidebarRef} className="w-[360px] h-full bg-slate-900 text-white overflow-y-auto">
+    <div ref={sidebarRef} className="w-72 h-full bg-slate-900 text-white overflow-y-auto">
       {/* Header */}
 
       {/* Navigation */}

@@ -98,17 +98,6 @@ export default function SignIn({ onSignUpClick }: SignInPageProps) {
             </button>
           </form>
 
-          {/* Demo Credentials */}
-          <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 space-y-2">
-            <p className="text-blue-300 text-xs font-semibold">Demo Credentials</p>
-            <p className="text-blue-200 text-xs">
-              Email: <span className="font-mono">demo@myhq.in</span>
-            </p>
-            <p className="text-blue-200 text-xs">
-              Password: <span className="font-mono">demo123</span>
-            </p>
-          </div>
-
           {/* Sign Up Link */}
           <div className="text-center pt-2">
             <p className="text-slate-400 text-sm">
